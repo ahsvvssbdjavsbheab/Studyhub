@@ -4,6 +4,10 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="theme-color" content="#14213d">
+<meta name="description" content="StudyHub - Army aur SSC exam preparation learning app">
+<link rel="manifest" href="./manifest.webmanifest">
+<link rel="icon" type="image/png" sizes="192x192" href="./icon-192.png">
+<link rel="apple-touch-icon" href="./icon-192.png">
 <title>StudyHub</title>
 <style>
 :root{--navy:#14213d;--blue:#2563eb;--bg:#f4f7fb;--card:#fff;--muted:#64748b}
@@ -113,5 +117,11 @@ function addMaterial(){let title=document.getElementById("mTitle").value.trim(),
 function resetData(){if(confirm("Kya aap sab added content hata kar demo courses wapas lana chahte hain?")){data={courses:starter.map(c=>({...c,lessons:[]})),live:[],materials:[]};save();alert("Reset ho gaya.")}}
 function esc(s){return String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]))}
 renderAll();
+// PWA offline support
+if ("serviceWorker" in navigator) {
+  window.addEventListener("load", () => {
+    navigator.serviceWorker.register("./sw.js").catch(err => console.log("Service worker:", err));
+  });
+}
 </script>
 </body></html>
