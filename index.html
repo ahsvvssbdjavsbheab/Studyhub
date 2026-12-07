@@ -1,0 +1,117 @@
+<!doctype html>
+<html lang="hi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#14213d">
+<title>StudyHub</title>
+<style>
+:root{--navy:#14213d;--blue:#2563eb;--bg:#f4f7fb;--card:#fff;--muted:#64748b}
+*{box-sizing:border-box}body{margin:0;font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif;background:var(--bg);color:#172033}
+header{background:linear-gradient(135deg,#14213d,#2563eb);color:white;padding:22px 18px 26px;border-radius:0 0 24px 24px}
+header h1{margin:0;font-size:26px}header p{margin:6px 0 0;color:#dbeafe}
+main{max-width:760px;margin:auto;padding:16px 14px 90px}
+.search{width:100%;padding:14px;border:1px solid #dbe2ea;border-radius:14px;font-size:16px;background:white;margin:12px 0}
+.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.card{background:var(--card);border:1px solid #e5eaf1;border-radius:16px;padding:15px;box-shadow:0 3px 12px #1020400a}
+.card h3{margin:5px 0 6px;font-size:16px}.card p{margin:0;color:var(--muted);font-size:13px;line-height:1.45}
+.tile{cursor:pointer;text-align:left;color:inherit;width:100%;font:inherit}
+.tile:active,button:active{transform:scale(.99)}
+.icon{font-size:24px}
+h2{font-size:19px;margin:20px 0 11px}
+button,.btn{border:0;background:var(--blue);color:white;padding:11px 14px;border-radius:11px;font-weight:600;font-size:14px;cursor:pointer}
+button.secondary{background:#e8efff;color:#1d4ed8}
+button.danger{background:#fee2e2;color:#b91c1c}
+.row{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.hidden{display:none!important}
+.item{padding:13px 0;border-bottom:1px solid #edf0f4}
+.item:last-child{border:0}
+.item strong{display:block}.item small{color:var(--muted)}
+nav{position:fixed;bottom:0;left:0;right:0;background:white;border-top:1px solid #e5eaf1;display:flex;justify-content:space-around;padding:9px 4px calc(9px + env(safe-area-inset-bottom));z-index:5}
+nav button{background:transparent;color:#475569;padding:7px 10px;font-size:12px}
+nav button.active{color:#1d4ed8;background:#eff6ff}
+input,textarea,select{width:100%;padding:12px;border:1px solid #d7dee8;border-radius:10px;font:inherit;margin:6px 0 12px;background:white}
+label{font-size:13px;font-weight:600;color:#475569}
+.back{background:#e8efff;color:#1d4ed8;margin:8px 0}
+.note{background:#eff6ff;padding:12px;border-radius:12px;color:#1e40af;font-size:13px;line-height:1.5}
+footer{text-align:center;color:#94a3b8;font-size:12px;margin:24px 0}
+@media(min-width:600px){.grid{grid-template-columns:repeat(3,minmax(0,1fr))}}
+</style>
+</head>
+<body>
+<header><h1>📘 StudyHub</h1><p>Padho • Practice karo • Aage badho</p></header>
+<main>
+<section id="home">
+<input class="search" id="search" placeholder="Course ya topic search karein..." oninput="renderCourses()">
+<h2>Namaste! Aaj kya padhna hai?</h2>
+<div class="grid">
+<button class="tile card" onclick="showTab('courses')"><div class="icon">📚</div><h3>All Courses</h3><p>Army aur SSC ki taiyari</p></button>
+<button class="tile card" onclick="showTab('live')"><div class="icon">🔴</div><h3>Live Classes</h3><p>Class links yahan milenge</p></button>
+<button class="tile card" onclick="showTab('materials')"><div class="icon">📄</div><h3>Study Materials</h3><p>PDF aur notes</p></button>
+<button class="tile card" onclick="showTab('admin')"><div class="icon">⚙️</div><h3>Manage Content</h3><p>Apne links aur courses jodein</p></button>
+</div>
+<h2>Available Courses</h2><div id="homeCourses" class="grid"></div>
+<div class="note" style="margin-top:16px">Yeh aapka starter app hai. Isme apne ya permission wale videos, PDFs aur class links hi add karein.</div>
+</section>
+<section id="courses" class="hidden"><h2>All Courses</h2><div id="courseList"></div></section>
+<section id="courseDetail" class="hidden"><button class="back" onclick="showTab('courses')">← Courses par wapas</button><h2 id="detailTitle"></h2><p id="detailDesc" style="color:#64748b"></p><div id="lessonList"></div></section>
+<section id="live" class="hidden"><h2>🔴 Live Classes</h2><div id="liveList"></div><p class="note">Live class ka link Manage Content section se add kiya ja sakta hai.</p></section>
+<section id="materials" class="hidden"><h2>📄 Study Materials</h2><div id="materialList"></div><p class="note">PDF/notes ke links yahan add honge. Link public ya aapke access wala hona chahiye.</p></section>
+<section id="admin" class="hidden"><h2>⚙️ Manage Content</h2>
+<div class="note">Yeh simple local editor hai. Jo content aap add karenge, woh isi browser/device mein save hoga; dusre users ke phone par automatic nahi jayega.</div>
+<h3>Course add karein</h3><label>Course name</label><input id="cName" placeholder="Jaise: Army Agniveer"><label>Short description</label><input id="cDesc" placeholder="Jaise: GD / Technical preparation"><button onclick="addCourse()">Course Save karein</button>
+<h3>Lesson / Video link add karein</h3><label>Course select karein</label><select id="lessonCourse"></select><label>Lesson title</label><input id="lTitle" placeholder="Jaise: Physics - Motion"><label>Video ya lesson URL</label><input id="lUrl" placeholder="https://..."><button onclick="addLesson()">Lesson Save karein</button>
+<h3>Live class add karein</h3><label>Class title</label><input id="liveTitle" placeholder="Jaise: Maths Live Class"><label>Class link</label><input id="liveUrl" placeholder="https://..."><button onclick="addLive()">Live Class Save karein</button>
+<h3>PDF / Material add karein</h3><label>Material title</label><input id="mTitle" placeholder="Jaise: Physics Notes PDF"><label>PDF ya file link</label><input id="mUrl" placeholder="https://..."><button onclick="addMaterial()">Material Save karein</button>
+<h3>Saved content</h3><button class="danger" onclick="resetData()">Demo aur added content reset karein</button>
+</section>
+<footer>StudyHub • Learning app starter</footer>
+</main>
+<nav>
+<button id="nav-home" class="active" onclick="showTab('home')">🏠<br>Home</button>
+<button id="nav-courses" onclick="showTab('courses')">📚<br>Courses</button>
+<button id="nav-live" onclick="showTab('live')">🔴<br>Live</button>
+<button id="nav-materials" onclick="showTab('materials')">📄<br>Materials</button>
+<button id="nav-admin" onclick="showTab('admin')">⚙️<br>Manage</button>
+</nav>
+<script>
+const starter=[
+{id:1,name:"Army Agniveer",desc:"GD, Technical aur Clerk ki taiyari",lessons:[]},
+{id:2,name:"SSC GD",desc:"Reasoning, Maths, GK aur Hindi",lessons:[]},
+{id:3,name:"SSC CGL",desc:"Quant, Reasoning, English aur GK",lessons:[]}
+];
+let data;
+try{data=JSON.parse(localStorage.getItem("studyhub_data"))||{courses:starter,live:[],materials:[]}}catch(e){data={courses:starter,live:[],materials:[]}}
+function save(){localStorage.setItem("studyhub_data",JSON.stringify(data));renderAll()}
+function showTab(id){
+ document.querySelectorAll("main section").forEach(s=>s.classList.add("hidden"));
+ document.getElementById(id).classList.remove("hidden");
+ document.querySelectorAll("nav button").forEach(b=>b.classList.remove("active"));
+ const nav=document.getElementById("nav-"+(id==="courseDetail"?"courses":id));if(nav)nav.classList.add("active");
+ renderAll();window.scrollTo(0,0);
+}
+function safeUrl(url){try{let u=new URL(url);return ["http:","https:"].includes(u.protocol)?u.href:null}catch(e){return null}}
+function renderCourses(){
+ const q=(document.getElementById("search")?.value||"").toLowerCase();
+ const list=data.courses.filter(c=>(c.name+" "+c.desc).toLowerCase().includes(q));
+ document.getElementById("homeCourses").innerHTML=list.map(c=>courseCard(c)).join("")||"<p>Koi course nahi mila.</p>";
+ document.getElementById("courseList").innerHTML=list.map(c=>courseRow(c)).join("")||"<p>Koi course nahi mila.</p>";
+}
+function courseCard(c){return `<button class="tile card" onclick="openCourse(${c.id})"><div class="icon">📘</div><h3>${esc(c.name)}</h3><p>${esc(c.desc)}</p></button>`}
+function courseRow(c){return `<div class="card item"><strong>${esc(c.name)}</strong><small>${esc(c.desc)}</small><div style="margin-top:10px"><button onclick="openCourse(${c.id})">Open Course</button></div></div>`}
+function openCourse(id){let c=data.courses.find(x=>x.id===id);if(!c)return;document.getElementById("detailTitle").textContent=c.name;document.getElementById("detailDesc").textContent=c.desc;document.getElementById("lessonList").innerHTML=(c.lessons||[]).map(l=>`<div class="card item"><strong>${esc(l.title)}</strong>${l.url?`<div style="margin-top:8px"><a href="${esc(l.url)}" target="_blank" rel="noopener"><button>Open Lesson</button></a></div>`:""}</div>`).join("")||"<p>Abhi lessons add nahi kiye gaye hain.</p>";showTab("courseDetail")}
+function renderAll(){
+ renderCourses();
+ document.getElementById("liveList").innerHTML=data.live.map(x=>`<div class="card item"><strong>${esc(x.title)}</strong><div style="margin-top:8px"><a href="${esc(x.url)}" target="_blank" rel="noopener"><button>Join Class</button></a></div></div>`).join("")||"<p>Abhi koi live class add nahi hai.</p>";
+ document.getElementById("materialList").innerHTML=data.materials.map(x=>`<div class="card item"><strong>${esc(x.title)}</strong><div style="margin-top:8px"><a href="${esc(x.url)}" target="_blank" rel="noopener"><button>Open Material</button></a></div></div>`).join("")||"<p>Abhi koi material add nahi hai.</p>";
+ document.getElementById("lessonCourse").innerHTML=data.courses.map(c=>`<option value="${c.id}">${esc(c.name)}</option>`).join("");
+}
+function addCourse(){let name=document.getElementById("cName").value.trim(),desc=document.getElementById("cDesc").value.trim();if(!name){alert("Course name likhein.");return}data.courses.push({id:Date.now(),name,desc:desc||"Course description",lessons:[]});document.getElementById("cName").value="";document.getElementById("cDesc").value="";save();alert("Course save ho gaya.")}
+function addLesson(){let c=data.courses.find(x=>x.id==document.getElementById("lessonCourse").value),title=document.getElementById("lTitle").value.trim(),url=safeUrl(document.getElementById("lUrl").value.trim());if(!c||!title||!url){alert("Course, title aur valid https/http link bharein.");return}c.lessons.push({title,url});document.getElementById("lTitle").value="";document.getElementById("lUrl").value="";save();alert("Lesson save ho gaya.")}
+function addLive(){let title=document.getElementById("liveTitle").value.trim(),url=safeUrl(document.getElementById("liveUrl").value.trim());if(!title||!url){alert("Title aur valid link bharein.");return}data.live.push({title,url});document.getElementById("liveTitle").value="";document.getElementById("liveUrl").value="";save();alert("Live class save ho gayi.")}
+function addMaterial(){let title=document.getElementById("mTitle").value.trim(),url=safeUrl(document.getElementById("mUrl").value.trim());if(!title||!url){alert("Title aur valid link bharein.");return}data.materials.push({title,url});document.getElementById("mTitle").value="";document.getElementById("mUrl").value="";save();alert("Material save ho gaya.")}
+function resetData(){if(confirm("Kya aap sab added content hata kar demo courses wapas lana chahte hain?")){data={courses:starter.map(c=>({...c,lessons:[]})),live:[],materials:[]};save();alert("Reset ho gaya.")}}
+function esc(s){return String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]))}
+renderAll();
+</script>
+</body></html>
